@@ -596,3 +596,45 @@ message AuthorizeCoinJoin {
     optional InputScriptType script_type = 7 [default=SPENDADDRESS];    // used to distinguish between various address formats (non-segwit, segwit, etc.)
     optional AmountUnit amount_unit = 8 [default=BITCOIN];              // show amounts in
 }
+
+/**
+ * Request: Register a miniscript wallet policy (BIP-388)
+ * The device validates the miniscript, displays the policy to the user,
+ * and returns an HMAC that can be used to reference this policy in
+ * subsequent signing requests without re-displaying.
+ * @start
+ * @next MiniscriptPolicyRegistered
+ * @next Failure
+ */
+message RegisterMiniscriptPolicy {
+    required string policy_name = 1;                // human-readable name for the wallet policy
+    required string descriptor_template = 2;        // descriptor template with @N key placeholders (e.g., "wsh(and_v(v:pk(@0),older(12960)))")
+    repeated string key_origins = 3;                // key origin expressions (e.g., "[deadbeef/84h/0h/0h]xpub6...")
+    optional string coin_name = 4 [default='Bitcoin'];  // coin to use
+}
+
+/**
+ * Response: Miniscript wallet policy has been registered
+ * @end
+ */
+message MiniscriptPolicyRegistered {
+    required bytes policy_hmac = 1;     // HMAC of the registered policy, to be used for verification in subsequent requests
+}
+
+/**
+ * Request: Get a receive or change address for a registered miniscript wallet policy
+ * @start
+ * @next Address
+ * @next Failure
+ */
+message GetMiniscriptAddress {
+    required bytes policy_hmac = 1;                 // HMAC from RegisterMiniscriptPolicy
+    required string policy_name = 2;                // policy name (must match registered policy)
+    required string descriptor_template = 3;        // descriptor template (must match registered policy)
+    repeated string key_origins = 4;                // key origin expressions (must match registered policy)
+    required uint32 change = 5;                     // 0 for receive, 1 for change
+    required uint32 address_index = 6;              // BIP-32 address index
+    optional string coin_name = 7 [default='Bitcoin'];  // coin to use
+    optional bool show_display = 8;                 // optionally show on display
+    optional bool chunkify = 9;                     // display the address in chunks of 4 characters
+}

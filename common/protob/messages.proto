@@ -111,6 +111,9 @@ enum MessageType {
     MessageType_GetOwnershipProof = 49 [(bitcoin_only) = true, (wire_in) = true];
     MessageType_OwnershipProof = 50 [(bitcoin_only) = true, (wire_out) = true];
     MessageType_AuthorizeCoinJoin = 51 [(bitcoin_only) = true, (wire_in) = true];
+    MessageType_RegisterMiniscriptPolicy = 52100 [(bitcoin_only) = true, (wire_in) = true];
+    MessageType_MiniscriptPolicyRegistered = 52101 [(bitcoin_only) = true, (wire_out) = true];
+    MessageType_GetMiniscriptAddress = 52102 [(bitcoin_only) = true, (wire_in) = true];
 
     // Crypto
     MessageType_CipherKeyValue = 23 [(bitcoin_only) = true, (wire_in) = true];
